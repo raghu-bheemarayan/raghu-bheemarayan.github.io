@@ -45,7 +45,7 @@ function renderGallery(items) {
 
   items.forEach(function (mammal) {
     var path = "./images/mammals/" + mammal.filename;
-    var tbPath = path.replaceAll("/mammals/", "/mammals/tb/").replaceAll(".jpg", ".thumbnail.jpg").replaceAll(".png", ".thumbnail.png");
+    var tbPath = path.replaceAll("/mammals/", "/mammals/thmb/").replaceAll(".jpg", ".thumbnail.jpg").replaceAll(".png", ".thumbnail.png");
 
     if (i === 0) {
       // 5px space between rows and columns (gap: 5px)

@@ -43,9 +43,9 @@ function renderGallery(items) {
   var cnt = 0;
   var content = "";
 
-  items.forEach(function(scape) {
+  items.forEach(function (scape) {
     var path = "./images/scapes/" + scape.filename;
-    var tbPath = path.replaceAll("/scapes/", "/scapes/tb/").replaceAll(".jpg", ".thumbnail.jpg").replaceAll(".png", ".thumbnail.png");
+    var tbPath = path.replaceAll("/scapes/", "/scapes/thmb/").replaceAll(".jpg", ".thumbnail.jpg").replaceAll(".png", ".thumbnail.png");
 
     if (i === 0) {
       // 5px space between rows and columns (gap: 5px)
@@ -79,7 +79,7 @@ function applyFilter() {
   if (!query) {
     currentFilteredScapes = scapes.slice();
   } else {
-    currentFilteredScapes = scapes.filter(function(scape) {
+    currentFilteredScapes = scapes.filter(function (scape) {
       var caption = (scape.caption || "").toLowerCase();
       var location = (scape.location || "").toLowerCase();
       var year = (scape.year || "").toString().toLowerCase();
@@ -104,18 +104,18 @@ function initScapesGallery() {
   renderGallery(currentFilteredScapes);
 
   // Instant filter on typing
-  $("#filter-search").on("input", function() {
+  $("#filter-search").on("input", function () {
     applyFilter();
   });
 
   // Clear search button
-  $("#clear-search-btn").on("click", function() {
+  $("#clear-search-btn").on("click", function () {
     $("#filter-search").val("").focus();
     applyFilter();
   });
 
   // Filter target group button clicks (All, Name, Location, Year)
-  $(".field-btn").on("click", function() {
+  $(".field-btn").on("click", function () {
     $(".field-btn").removeClass("active btn-success").addClass("btn-outline-secondary");
     $(this).addClass("active btn-success").removeClass("btn-outline-secondary");
     activeField = $(this).data("field");
@@ -123,7 +123,7 @@ function initScapesGallery() {
   });
 
   // Reset button
-  $("#reset-all-btn").on("click", function() {
+  $("#reset-all-btn").on("click", function () {
     $("#filter-search").val("");
     activeField = "all";
     $(".field-btn").removeClass("active btn-success").addClass("btn-outline-secondary");
@@ -133,7 +133,7 @@ function initScapesGallery() {
   });
 
   // Slideshow speed button clicks (1s, 2s, 3s, 5s, 10s)
-  $(".speed-btn").on("click", function() {
+  $(".speed-btn").on("click", function () {
     $(".speed-btn").removeClass("active btn-success text-white").addClass("btn-outline-secondary");
     $(this).addClass("active btn-success text-white").removeClass("btn-outline-secondary");
     var sec = parseInt($(this).data("sec"), 10);
