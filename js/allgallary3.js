@@ -47,9 +47,9 @@ function renderGallery(items) {
 
   items.forEach(function (item) {
     var path = item.baseFolder + item.filename;
-    var tbPath = path.replaceAll("/birds/", "/birds/tb/")
-      .replaceAll("/mammals/", "/mammals/tb/")
-      .replaceAll("/scapes/", "/scapes/tb/")
+    var tbPath = path.replaceAll("/birds/", "/birds/thmb/")
+      .replaceAll("/mammals/", "/mammals/thmb/")
+      .replaceAll("/scapes/", "/scapes/thmb/")
       .replaceAll("/blogger/", "/blogger/tb/")
       .replaceAll(".jpg", ".thumbnail.jpg")
       .replaceAll(".png", ".thumbnail.png");
