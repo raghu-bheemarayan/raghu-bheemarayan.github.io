@@ -24,7 +24,7 @@ function bindFancybox() {
           "flipX",
           "flipY"
         ],
-        right: ["slideshow", "thumbs", "close"]
+        right: ["slideshow", "fullscreen", "thumbs", "close"]
       }
     }
   });

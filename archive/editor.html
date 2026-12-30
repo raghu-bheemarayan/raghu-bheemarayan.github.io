@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Gallery Data Editor</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --border: #d9dde3;
+      --text: #1f242d;
+      --muted: #606978;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --ok: #16a34a;
+      --warn: #b45309;
+      --row-alt: #fafbfc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+    h2 {
+      margin: 0 0 8px 0;
+      font-size: 15px;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+    }
+    .tab {
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 110px 1.2fr 1.5fr 1.1fr 80px 1fr;
+      gap: 8px;
+      align-items: end;
+    }
+    @media (max-width: 900px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 13px;
+      color: var(--text);
+      background: #fff;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    button {
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #eef0f4; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-ok {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #fff;
+    }
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    .btn-danger:hover { background: var(--danger-hover); }
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    #search { width: 260px; max-width: 100%; }
+    .status {
+      font-size: 12px;
+      color: var(--ok);
+      font-weight: 600;
+    }
+    .status.warn { color: var(--warn); }
+    .count {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+    }
+    .badge.on {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 58vh;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .batch-wrap {
+      overflow-x: auto;
+      max-height: 40vh;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #eef1f5;
+      font-size: 12px;
+      color: var(--muted);
+      z-index: 1;
+    }
+    tbody tr:nth-child(even) { background: var(--row-alt); }
+    tbody tr.editing { background: #e8f0fe; }
+    .actions {
+      white-space: nowrap;
+      display: flex;
+      gap: 4px;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+    .batch-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .batch-controls input[type="text"] {
+      width: 340px;
+      max-width: 100%;
+    }
+    .batch-defaults {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: end;
+      margin-top: 8px;
+    }
+    .batch-defaults > div { min-width: 160px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h1>Image Gallery Data Editor</h1>
+        <span class="badge" id="serverBadge">Offline mode (run editor_server.py for copy/thumbnails)</span>
+      </div>
+      <div class="tabs" id="tabs">
+        <button type="button" class="tab active" data-ds="birds">Birds</button>
+        <button type="button" class="tab" data-ds="mammals">Mammals</button>
+        <button type="button" class="tab" data-ds="scapes">Scapes</button>
+      </div>
+    </header>
+
+    <!-- Single Entry Form -->
+    <div class="card">
+      <h2>Add / Edit Single Entry</h2>
+      <form id="entryForm">
+        <div class="form-grid">
+          <div>
+            <label for="f-id">ID *</label>
+            <input type="text" id="f-id" required placeholder="e.g. CS12763">
+          </div>
+          <div>
+            <label for="f-caption">Caption *</label>
+            <input type="text" id="f-caption" list="dl-caption" required placeholder="e.g. Indian Roller">
+          </div>
+          <div>
+            <label for="f-filename">Filename *</label>
+            <input type="text" id="f-filename" required placeholder="e.g. CSIMG_1234_Name.jpg">
+          </div>
+          <div>
+            <label for="f-location">Location *</label>
+            <input type="text" id="f-location" list="dl-location" required placeholder="e.g. Pench National Park">
+          </div>
+          <div>
+            <label for="f-year">Year *</label>
+            <input type="text" id="f-year" list="dl-year" required placeholder="2025">
+          </div>
+          <div id="desc-wrap">
+            <label for="f-desc">Desc (optional)</label>
+            <input type="text" id="f-desc" placeholder="Description">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" id="submitBtn">Add Entry</button>
+          <button type="button" id="copyPrevBtn" title="Copy Location and Year from the previous entry">Copy Loc &amp; Year</button>
+          <button type="button" id="cancelBtn" hidden>Cancel Edit</button>
+          <label style="display:inline-flex;align-items:center;gap:5px;margin:0;cursor:pointer;">
+            <input type="checkbox" id="insertTop" checked> Add new entries at top
+          </label>
+          <span class="status" id="status"></span>
+        </div>
+      </form>
+      <datalist id="dl-caption"></datalist>
+      <datalist id="dl-location"></datalist>
+      <datalist id="dl-year"></datalist>
+    </div>
+
+    <!-- Batch Import from Folder -->
+    <div class="card">
+      <h2>Batch Import from Folder (.jpg / .png)</h2>
+      <div class="batch-controls">
+        <input type="text" id="folderPath" placeholder="Folder path, e.g. D:\Photos\Pench2025">
+        <button type="button" id="scanBtn" class="btn-primary">Scan Folder</button>
+        <label style="margin:0;">
+          <input type="file" id="folderPicker" webkitdirectory multiple accept=".jpg,.jpeg,.png" style="display:none;">
+          <button type="button" id="pickBtn">Browse Folder…</button>
+        </label>
+        <span class="count" id="batchCount"></span>
+      </div>
+
+      <div id="batchArea" hidden>
+        <div class="batch-defaults">
+          <div>
+            <label for="b-loc">Location for batch</label>
+            <input type="text" id="b-loc" list="dl-location" placeholder="Location">
+          </div>
+          <div style="min-width:90px;">
+            <label for="b-year">Year</label>
+            <input type="text" id="b-year" list="dl-year" placeholder="2025">
+          </div>
+          <button type="button" id="batchCopyPrevBtn">Copy Loc &amp; Year from Previous</button>
+          <button type="button" id="batchApplyAllBtn">Apply to All Rows</button>
+          <button type="button" id="batchImportBtn" class="btn-ok">Import Selected, Copy Images &amp; Thumbnails</button>
+          <button type="button" id="batchClearBtn">Clear</button>
+        </div>
+
+        <div class="batch-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:32px;"><input type="checkbox" id="batchSelectAll" checked></th>
+                <th>ID</th>
+                <th>Filename</th>
+                <th>Caption</th>
+                <th>Location</th>
+                <th style="width:80px;">Year</th>
+                <th id="b-th-desc">Desc</th>
+              </tr>
+            </thead>
+            <tbody id="batchBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Existing Entries Table -->
+    <div class="card">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="text" id="search" placeholder="Filter by id, caption, filename, location, year...">
+          <span class="count" id="count"></span>
+        </div>
+        <div class="toolbar-right">
+          <button type="button" id="saveDiskBtn" class="btn-ok" hidden>Save JS to Disk</button>
+          <button type="button" id="copyBtn">Copy JS</button>
+          <button type="button" id="downloadBtn" class="btn-primary">Download JS</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>ID</th>
+              <th>Caption</th>
+              <th>Filename</th>
+              <th>Location</th>
+              <th>Year</th>
+              <th id="th-desc">Desc</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/image-birds.js"></script>
+  <script src="js/image-mammals.js"></script>
+  <script src="js/image-scapes.js"></script>
+  <script>
+    (function () {
+      const META = {
+        birds:   { varName: 'birds',   file: 'image-birds.js',   hasDesc: false },
+        mammals: { varName: 'mammals', file: 'image-mammals.js', hasDesc: true },
+        scapes:  { varName: 'scapes',  file: 'image-scapes.js',  hasDesc: false }
+      };
+
+      const store = {
+        birds:   (typeof birds !== 'undefined' ? birds.slice() : []),
+        mammals: (typeof mammals !== 'undefined' ? mammals.slice() : []),
+        scapes:  (typeof scapes !== 'undefined' ? scapes.slice() : [])
+      };
+
+      let active = 'birds';
+      let editIndex = -1;
+      let statusTimer = null;
+      let serverOnline = false;
+      let batchRows = [];
+      let batchSourceFolder = '';
+      let lastMeta = { location: '', year: '' };
+
+      const $ = (id) => document.getElementById(id);
+      const form = $('entryForm');
+      const fId = $('f-id');
+      const fCaption = $('f-caption');
+      const fFilename = $('f-filename');
+      const fLocation = $('f-location');
+      const fYear = $('f-year');
+      const fDesc = $('f-desc');
+      const descWrap = $('desc-wrap');
+      const thDesc = $('th-desc');
+      const submitBtn = $('submitBtn');
+      const cancelBtn = $('cancelBtn');
+      const insertTop = $('insertTop');
+      const searchInput = $('search');
+      const countEl = $('count');
+      const statusEl = $('status');
+      const tbody = $('tbody');
+      const serverBadge = $('serverBadge');
+      const saveDiskBtn = $('saveDiskBtn');
+
+      const folderPath = $('folderPath');
+      const folderPicker = $('folderPicker');
+      const batchArea = $('batchArea');
+      const batchBody = $('batchBody');
+      const batchCount = $('batchCount');
+      const batchLoc = $('b-loc');
+      const batchYear = $('b-year');
+      const batchSelectAll = $('batchSelectAll');
+      const batchThDesc = $('b-th-desc');
+
+      function showStatus(msg, isWarn = false) {
+        statusEl.textContent = msg;
+        statusEl.className = isWarn ? 'status warn' : 'status';
+        clearTimeout(statusTimer);
+        statusTimer = setTimeout(() => { statusEl.textContent = ''; }, 4000);
+      }
+
+      async function checkServer() {
+        try {
+          const res = await fetch('/api/health', { cache: 'no-store' });
+          if (res.ok) {
+            serverOnline = true;
+            serverBadge.textContent = 'Server connected (copy, thumbnails & save enabled)';
+            serverBadge.classList.add('on');
+            saveDiskBtn.hidden = false;
+          }
+        } catch {
+          serverOnline = false;
+        }
+      }
+
+      function getPreviousLocYear() {
+        if (lastMeta.location || lastMeta.year) return lastMeta;
+        const list = store[active];
+        if (list.length > 0) {
+          const ref = insertTop.checked ? list[0] : list[list.length - 1];
+          return { location: ref.location || '', year: ref.year || '' };
+        }
+        return { location: '', year: '' };
+      }
+
+      function deriveId(filename) {
+        const stem = filename.replace(/\.[^.]+$/, '');
+        const match = stem.match(/\d+/);
+        return match ? 'CS' + match[0] : 'CS' + stem;
+      }
+
+      function updateDatalists() {
+        const list = store[active];
+        const fill = (id, key) => {
+          const vals = [...new Set(list.map(x => x[key]).filter(Boolean))].sort();
+          $(id).innerHTML = vals.map(v => `<option value="${escapeAttr(v)}"></option>`).join('');
+        };
+        fill('dl-caption', 'caption');
+        fill('dl-location', 'location');
+        fill('dl-year', 'year');
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? '').replace(/[&<>"']/g, (c) => (
+          { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+        ));
+      }
+      function escapeAttr(s) { return escapeHtml(s); }
+
+      function buildJsOutput() {
+        const meta = META[active];
+        const list = store[active];
+        const lines = list.map((item) => {
+          const obj = {
+            id: item.id ?? '',
+            caption: item.caption ?? '',
+            filename: item.filename ?? '',
+            location: item.location ?? '',
+            year: item.year ?? ''
+          };
+          if (meta.hasDesc) obj.desc = item.desc ?? '';
+          return '    ' + JSON.stringify(obj);
+        });
+        return `const ${meta.varName} = [\n\n${lines.join(',\n')}\n\n];\n`;
+      }
+
+      function render() {
+        const meta = META[active];
+        const list = store[active];
+        const q = searchInput.value.trim().toLowerCase();
+
+        descWrap.style.display = meta.hasDesc ? '' : 'none';
+        thDesc.style.display = meta.hasDesc ? '' : 'none';
+        batchThDesc.style.display = meta.hasDesc ? '' : 'none';
+
+        const rows = [];
+        let shown = 0;
+
+        for (let i = 0; i < list.length; i++) {
+          const item = list[i];
+          if (q) {
+            const hay = `${item.id || ''} ${item.caption || ''} ${item.filename || ''} ${item.location || ''} ${item.year || ''} ${item.desc || ''}`.toLowerCase();
+            if (!hay.includes(q)) continue;
+          }
+          shown++;
+          rows.push(
+            `<tr class="${i === editIndex ? 'editing' : ''}" data-i="${i}">` +
+              `<td class="mono">${i + 1}</td>` +
+              `<td class="mono">${escapeHtml(item.id)}</td>` +
+              `<td>${escapeHtml(item.caption)}</td>` +
+              `<td class="mono">${escapeHtml(item.filename)}</td>` +
+              `<td>${escapeHtml(item.location)}</td>` +
+              `<td class="mono">${escapeHtml(item.year)}</td>` +
+              (meta.hasDesc ? `<td>${escapeHtml(item.desc || '')}</td>` : '') +
+              `<td class="actions">` +
+                `<button type="button" class="btn-sm" data-act="edit" data-i="${i}">Edit</button>` +
+                `<button type="button" class="btn-danger" data-act="del" data-i="${i}">Delete</button>` +
+              `</td>` +
+            `</tr>`
+          );
+        }
+
+        tbody.innerHTML = rows.join('');
+        countEl.textContent = q ? `${shown} of ${list.length} entries` : `${list.length} entries`;
+      }
+
+      function renderBatch() {
+        const meta = META[active];
+        batchThDesc.style.display = meta.hasDesc ? '' : 'none';
+        batchArea.hidden = batchRows.length === 0;
+        batchCount.textContent = batchRows.length ? `${batchRows.length} image(s) ready` : '';
+
+        batchBody.innerHTML = batchRows.map((r, i) => (
+          `<tr>` +
+            `<td><input type="checkbox" data-bi="${i}" data-f="checked" ${r.checked ? 'checked' : ''}></td>` +
+            `<td><input type="text" class="mono" data-bi="${i}" data-f="id" value="${escapeAttr(r.id)}"></td>` +
+            `<td class="mono">${escapeHtml(r.filename)}</td>` +
+            `<td><input type="text" list="dl-caption" data-bi="${i}" data-f="caption" value="${escapeAttr(r.caption)}" placeholder="Add caption"></td>` +
+            `<td><input type="text" list="dl-location" data-bi="${i}" data-f="location" value="${escapeAttr(r.location)}" placeholder="Location"></td>` +
+            `<td><input type="text" class="mono" list="dl-year" data-bi="${i}" data-f="year" value="${escapeAttr(r.year)}" placeholder="Year"></td>` +
+            (meta.hasDesc ? `<td><input type="text" data-bi="${i}" data-f="desc" value="${escapeAttr(r.desc || '')}" placeholder="Desc"></td>` : '') +
+          `</tr>`
+        )).join('');
+      }
+
+      function loadBatchFiles(files, sourceFolder) {
+        const prev = getPreviousLocYear();
+        batchSourceFolder = sourceFolder;
+        batchLoc.value = prev.location;
+        batchYear.value = prev.year;
+        batchRows = files.map((f) => ({
+          checked: true,
+          id: f.id || deriveId(f.filename),
+          filename: f.filename,
+          caption: '',
+          location: prev.location,
+          year: prev.year,
+          desc: ''
+        }));
+        batchSelectAll.checked = true;
+        renderBatch();
+      }
+
+      function resetForm() {
+        editIndex = -1;
+        form.reset();
+        submitBtn.textContent = 'Add Entry';
+        cancelBtn.hidden = true;
+        render();
+      }
+
+      function startEdit(i) {
+        const item = store[active][i];
+        if (!item) return;
+        editIndex = i;
+        fId.value = item.id ?? '';
+        fCaption.value = item.caption ?? '';
+        fFilename.value = item.filename ?? '';
+        fLocation.value = item.location ?? '';
+        fYear.value = item.year ?? '';
+        fDesc.value = item.desc ?? '';
+        submitBtn.textContent = `Save #${i + 1}`;
+        cancelBtn.hidden = false;
+        fId.focus();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        render();
+      }
+
+      function switchDataset(ds) {
+        if (!META[ds]) return;
+        active = ds;
+        document.querySelectorAll('.tab').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.ds === ds);
+        });
+        resetForm();
+        updateDatalists();
+        renderBatch();
+      }
+
+      $('tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.tab');
+        if (btn) switchDataset(btn.dataset.ds);
+      });
+
+      $('copyPrevBtn').addEventListener('click', () => {
+        const prev = getPreviousLocYear();
+        fLocation.value = prev.location;
+        fYear.value = prev.year;
+        showStatus(prev.location || prev.year ? 'Copied Location & Year from previous entry' : 'No previous entry found', !prev.location && !prev.year);
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entry = {
+          id: fId.value.trim(),
+          caption: fCaption.value.trim(),
+          filename: fFilename.value.trim(),
+          location: fLocation.value.trim(),
+          year: fYear.value.trim()
+        };
+        if (META[active].hasDesc) entry.desc = fDesc.value.trim();
+
+        lastMeta = { location: entry.location, year: entry.year };
+
+        if (editIndex >= 0) {
+          store[active][editIndex] = entry;
+          showStatus(`Updated ${entry.id}`);
+        } else if (insertTop.checked) {
+          store[active].unshift(entry);
+          showStatus(`Added ${entry.id} at top`);
+        } else {
+          store[active].push(entry);
+          showStatus(`Added ${entry.id} at bottom`);
+        }
+
+        resetForm();
+        updateDatalists();
+      });
+
+      cancelBtn.addEventListener('click', resetForm);
+      searchInput.addEventListener('input', render);
+
+      // Batch scan via local Python server
+      $('scanBtn').addEventListener('click', async () => {
+        const folder = folderPath.value.trim();
+        if (!folder) { showStatus('Enter a folder path first', true); return; }
+        if (!serverOnline) {
+          showStatus('Run "python scripts/editor_server.py" to scan paths, or use Browse Folder…', true);
+          return;
+        }
+        try {
+          const res = await fetch('/api/scan', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ folder })
+          });
+          const data = await res.json();
+          if (!data.ok) { showStatus(data.error || 'Scan failed', true); return; }
+          if (!data.files.length) { showStatus('No .jpg/.png files found in folder', true); return; }
+          loadBatchFiles(data.files, data.folder);
+          showStatus(`Found ${data.files.length} image(s)`);
+        } catch (err) {
+          showStatus('Scan error: ' + err.message, true);
+        }
+      });
+
+      // Fallback browser folder picker
+      $('pickBtn').addEventListener('click', () => folderPicker.click());
+      folderPicker.addEventListener('change', () => {
+        const list = Array.from(folderPicker.files || [])
+          .filter((f) => /\.(jpe?g|png)$/i.test(f.name) && !/\.thumbnail/i.test(f.name))
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map((f) => ({ id: deriveId(f.name), filename: f.name }));
+        if (!list.length) { showStatus('No .jpg/.png files found', true); return; }
+        loadBatchFiles(list, folderPath.value.trim());
+        showStatus(`Loaded ${list.length} image(s) from picker`);
+      });
+
+      batchSelectAll.addEventListener('change', () => {
+        const checked = batchSelectAll.checked;
+        batchRows.forEach((r) => { r.checked = checked; });
+        renderBatch();
+      });
+
+      batchBody.addEventListener('input', (e) => {
+        const i = Number(e.target.dataset.bi);
+        const f = e.target.dataset.f;
+        if (Number.isNaN(i) || !f) return;
+        batchRows[i][f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+      });
+
+      $('batchCopyPrevBtn').addEventListener('click', () => {
+        const prev = getPreviousLocYear();
+        batchLoc.value = prev.location;
+        batchYear.value = prev.year;
+        showStatus('Copied previous Location & Year');
+      });
+
+      $('batchApplyAllBtn').addEventListener('click', () => {
+        const loc = batchLoc.value.trim();
+        const yr = batchYear.value.trim();
+        batchRows.forEach((r) => {
+          if (loc) r.location = loc;
+          if (yr) r.year = yr;
+        });
+        renderBatch();
+        showStatus('Applied Location & Year to all batch rows');
+      });
+
+      $('batchClearBtn').addEventListener('click', () => {
+        batchRows = [];
+        batchSourceFolder = '';
+        folderPicker.value = '';
+        renderBatch();
+      });
+
+      $('batchImportBtn').addEventListener('click', async () => {
+        const selected = batchRows.filter((r) => r.checked);
+        if (!selected.length) { showStatus('No rows selected', true); return; }
+
+        const entries = selected.map((r) => {
+          const obj = {
+            id: r.id.trim(),
+            caption: r.caption.trim(),
+            filename: r.filename.trim(),
+            location: r.location.trim(),
+            year: r.year.trim()
+          };
+          if (META[active].hasDesc) obj.desc = (r.desc || '').trim();
+          return obj;
+        });
+
+        const last = entries[entries.length - 1];
+        if (last.location || last.year) lastMeta = { location: last.location, year: last.year };
+
+        if (insertTop.checked) {
+          store[active].unshift(...entries);
+        } else {
+          store[active].push(...entries);
+        }
+
+        let extraMsg = '';
+        if (serverOnline && batchSourceFolder) {
+          try {
+            const res = await fetch('/api/import', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                gallery: active,
+                folder: batchSourceFolder,
+                files: selected.map((r) => r.filename)
+              })
+            });
+            const data = await res.json();
+            extraMsg = ` | Copied: ${data.copied}, Thumbs: ${data.thumbs_created}`;
+            if (data.errors && data.errors.length) {
+              extraMsg += ` (${data.errors.length} error(s))`;
+            }
+          } catch (err) {
+            extraMsg = ` | Copy/thumb error: ${err.message}`;
+          }
+        } else if (!serverOnline) {
+          extraMsg = ' (start editor_server.py to copy images & generate thumbnails)';
+        }
+
+        batchRows = [];
+        renderBatch();
+        updateDatalists();
+        render();
+        showStatus(`Added ${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}${extraMsg}`);
+      });
+
+      tbody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-act]');
+        if (!btn) return;
+        const i = Number(btn.dataset.i);
+        if (btn.dataset.act === 'edit') {
+          startEdit(i);
+        } else if (btn.dataset.act === 'del') {
+          const item = store[active][i];
+          if (!item) return;
+          if (!confirm(`Delete "${item.id} - ${item.caption}"?`)) return;
+          store[active].splice(i, 1);
+          if (editIndex === i) resetForm();
+          else if (editIndex > i) editIndex--;
+          showStatus(`Deleted ${item.id}`);
+          updateDatalists();
+          render();
+        }
+      });
+
+      saveDiskBtn.addEventListener('click', async () => {
+        if (!serverOnline) return;
+        const code = buildJsOutput();
+        try {
+          const res = await fetch('/api/save-js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ gallery: active, content: code })
+          });
+          const data = await res.json();
+          showStatus(data.ok ? `Saved ${META[active].file} to js/` : (data.error || 'Save failed'), !data.ok);
+        } catch (err) {
+          showStatus('Save error: ' + err.message, true);
+        }
+      });
+
+      $('copyBtn').addEventListener('click', async () => {
+        const code = buildJsOutput();
+        try {
+          await navigator.clipboard.writeText(code);
+          showStatus(`Copied ${META[active].file} JS to clipboard`);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = code;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showStatus(`Copied ${META[active].file} JS to clipboard`);
+        }
+      });
+
+      $('downloadBtn').addEventListener('click', () => {
+        const code = buildJsOutput();
+        const blob = new Blob([code], { type: 'application/javascript;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = META[active].file;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showStatus(`Downloaded ${META[active].file}`);
+      });
+
+      updateDatalists();
+      render();
+      checkServer();
+    })();
+  </script>
+</body>
+</html>
